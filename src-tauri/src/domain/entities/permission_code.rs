@@ -51,6 +51,7 @@ pub enum PermissionCode {
     ViewDolar,
     ConfigurarRecargoNocturno,
     GestionarRespaldos,
+    ConfigurarPersonalizacion,
 }
 
 impl PermissionCode {
@@ -104,6 +105,7 @@ impl PermissionCode {
             PermissionCode::ViewDolar => "ver_dolar",
             PermissionCode::ConfigurarRecargoNocturno => "configurar_recargo_nocturno",
             PermissionCode::GestionarRespaldos => "gestionar_respaldos",
+            PermissionCode::ConfigurarPersonalizacion => "configurar_personalizacion",
         }
     }
 
@@ -157,6 +159,7 @@ impl PermissionCode {
             PermissionCode::ViewDolar,
             PermissionCode::ConfigurarRecargoNocturno,
             PermissionCode::GestionarRespaldos,
+            PermissionCode::ConfigurarPersonalizacion,
         ]
     }
 }
@@ -239,6 +242,7 @@ mod tests {
             "ver_dolar",
             "configurar_recargo_nocturno",
             "gestionar_respaldos",
+            "configurar_personalizacion",
         ];
 
         let mut actual: Vec<String> = PermissionCode::all()

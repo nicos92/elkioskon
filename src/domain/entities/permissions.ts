@@ -47,6 +47,7 @@ export const PERMISSIONS = {
   VIEW_DOLAR: "ver_dolar",
   CONFIGURAR_RECARGO_NOCTURNO: "configurar_recargo_nocturno",
   GESTIONAR_RESPALDOS: "gestionar_respaldos",
+  CONFIGURAR_PERSONALIZACION: "configurar_personalizacion",
 } as const;
 
 export type PermissionKey = keyof typeof PERMISSIONS;

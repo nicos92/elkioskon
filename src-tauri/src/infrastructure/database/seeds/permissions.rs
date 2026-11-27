@@ -64,6 +64,8 @@ const PERMISSIONS: &[&str] = &[
     "configurar_recargo_nocturno",
     // Copias de seguridad de la base de datos
     "gestionar_respaldos",
+    // Personalización de la aplicación
+    "configurar_personalizacion",
 ];
 
 pub(crate) fn seed_permissions(conn: &Connection) -> Result<(), rusqlite::Error> {
