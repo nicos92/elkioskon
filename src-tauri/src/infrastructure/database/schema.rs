@@ -27,6 +27,7 @@ pub(crate) const TABLES: &[&str] = &[
     "tipos_venta",
     "dollar_quotes",
     "nocturno_config",
+    "personalizacion_config",
 ];
 
 const SCHEMA_SQL: &str = "
@@ -264,6 +265,15 @@ const SCHEMA_SQL: &str = "
         porcentaje REAL NOT NULL DEFAULT 0,
         hora_inicio TEXT NOT NULL DEFAULT '22:00',
         hora_fin TEXT NOT NULL DEFAULT '06:00'
+    );
+
+    CREATE TABLE IF NOT EXISTS personalizacion_config (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        nombre TEXT NOT NULL DEFAULT 'El Kioskon App',
+        logo_archivo TEXT,
+        personalidad TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_by INTEGER
     );
 ";
 

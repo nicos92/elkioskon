@@ -103,6 +103,11 @@ struct EsquemaOrigen {
     ddl: Vec<String>,
 }
 
+/// Tables introduced after older builds started making backups. `initialize`
+/// recreates and seeds them after the swap, so their absence is not a reason
+/// to reject a copy taken by an older version of the app.
+const TABLAS_OPCIONALES_EN_RESPALDOS_ANTIGUOS: &[&str] = &["personalizacion_config"];
+
 /// Opens the backup read-only and refuses anything that is not a complete,
 /// uncorrupted copy of the app database.
 ///
@@ -180,7 +185,10 @@ fn leer_esquema_del_origen(origen: &Path) -> Result<EsquemaOrigen, AppError> {
     let faltantes: Vec<&str> = TABLES
         .iter()
         .copied()
-        .filter(|esperada| !tablas.iter().any(|nombre| nombre == esperada))
+        .filter(|esperada| {
+            !TABLAS_OPCIONALES_EN_RESPALDOS_ANTIGUOS.contains(esperada)
+                && !tablas.iter().any(|nombre| nombre == esperada)
+        })
         .collect();
     if !faltantes.is_empty() {
         return Err(AppError::RespaldoInvalido(format!(
@@ -552,6 +560,31 @@ mod tests {
         assert_eq!(resultado.ruta_origen, respaldo.to_string_lossy());
         assert_eq!(resultado.tablas_restauradas, TABLES.len());
         assert!(resultado.registros_restaurados > 0);
+    }
+
+    #[test]
+    fn restaurar_acepta_respaldo_anterior_sin_personalizacion_config() {
+        let _guard = fresh_test_db();
+        let dir = tempfile::tempdir().unwrap();
+        let respaldo = respaldo_de_ahora(dir.path());
+        {
+            let copia = Connection::open(&respaldo).unwrap();
+            copia
+                .execute_batch("DROP TABLE IF EXISTS personalizacion_config")
+                .unwrap();
+        }
+
+        repo().restaurar(&respaldo).unwrap();
+
+        let conn = DB.lock().unwrap();
+        let nombre: String = conn
+            .query_row(
+                "SELECT nombre FROM personalizacion_config WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(nombre, "El Kioskon App");
     }
 
     #[test]

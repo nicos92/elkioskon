@@ -39,6 +39,7 @@ pub(crate) fn initialize(conn: &Connection) -> Result<(), rusqlite::Error> {
     seeds::seed_cliente_defecto(conn)?;
     seeds::seed_proveedor_defecto(conn)?;
     seeds::seed_nocturno_config(conn)?;
+    seeds::seed_personalizacion_config(conn)?;
     migrations::backfill_ventas_cliente(conn)?;
 
     seeds::seed_demo_data(conn)?;
