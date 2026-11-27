@@ -7,6 +7,7 @@ pub mod cost_update_repository;
 pub mod dollar_quote_repository;
 pub mod nocturno_config_repository;
 pub mod pagination;
+pub mod personalizacion_config_repository;
 pub mod presupuesto_repository;
 pub mod proveedor_repository;
 pub mod respaldo_repository;
@@ -27,6 +28,7 @@ pub use cost_update_repository::{
 pub use dollar_quote_repository::DollarQuoteRepository;
 pub use nocturno_config_repository::NocturnoConfigRepository;
 pub use pagination::Page;
+pub use personalizacion_config_repository::PersonalizacionConfigRepository;
 pub use presupuesto_repository::{PresupuestoFilter, PresupuestoRepository};
 pub use proveedor_repository::ProveedorRepository;
 pub use respaldo_repository::RespaldoRepository;

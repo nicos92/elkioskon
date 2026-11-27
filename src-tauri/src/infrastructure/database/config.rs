@@ -10,6 +10,19 @@ pub fn get_db_path() -> PathBuf {
     PathBuf::from(":memory:")
 }
 
+#[cfg(test)]
+pub fn get_logos_dir() -> PathBuf {
+    std::env::temp_dir().join("elkioskon-test-logos")
+}
+
+#[cfg(not(test))]
+pub fn get_logos_dir() -> PathBuf {
+    get_db_path()
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("logos")
+}
+
 #[cfg(not(test))]
 pub fn get_db_path() -> PathBuf {
     use directories::ProjectDirs;

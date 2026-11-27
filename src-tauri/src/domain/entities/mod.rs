@@ -11,6 +11,7 @@ pub mod home;
 pub mod nocturno_config;
 pub mod permission;
 pub mod permission_code;
+pub mod personalizacion_config;
 pub mod presupuesto;
 pub mod proveedor;
 pub mod respaldo;
@@ -35,6 +36,7 @@ pub use home::{CategoriaConSub, HomeStats, StockBajoItem, SubCategoriaInfo};
 pub use nocturno_config::{es_horario_nocturno, HoraConfig, NocturnoConfig};
 pub use permission::{Permission, UserPermission};
 pub use permission_code::PermissionCode;
+pub use personalizacion_config::PersonalizacionConfig;
 pub use presupuesto::{
     Presupuesto, PresupuestoDetalle, PresupuestoDetalleConArticulo, PresupuestoEstado,
     PresupuestoWithDetalle,
