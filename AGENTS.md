@@ -21,23 +21,24 @@ Este documento proporciona instrucciones y convenciones para agentes de código 
 ``` bash
 src-tauri/src/
 ├── domain/           # Entidades y traits de repositorio
-│   ├── entities/     # 23 tipos (ver abajo)
-│   └── repositories/ # 16 traits + pagination.rs (Page<T>, paginación server-side)
+│   ├── entities/     # 24 tipos (ver abajo)
+│   └── repositories/ # 17 traits + pagination.rs (Page<T>, paginación server-side)
 ├── application/      # Casos de uso
-│   └── services/     # 17 servicios + audit_detail.rs (DTO de auditoría)
+│   └── services/     # 18 servicios + audit_detail.rs (DTO de auditoría)
 ├── infrastructure/   # Implementaciones concretas
 │   ├── database/     # config, connection, maintenance, migrations, schema, seeds/
-│   ├── repositories/ # 16 impls Sqlite*Repository
+│   ├── repositories/ # 17 impls Sqlite*Repository
+│   ├── logo_storage.rs # validación/copia de logos y data URL
 │   └── error.rs      # AppError enum
 └── api/
-    └── commands/     # 18 archivos; mod.rs reexporta todos los comandos y AppStates
+    └── commands/     # 19 archivos; mod.rs reexporta todos los comandos y AppStates
 ```
 
-**`domain/entities/`** (23): `articulo`, `audit_log`, `categoria`, `cierre`, `cliente`, `cost_update_item`, `cost_update_operation`, `dollar_quote`, `dollar_rate`, `home`, `nocturno_config`, `permission`, `permission_code`, `presupuesto`, `proveedor`, `respaldo`, `stock`, `stock_preview`, `sub_categoria`, `tipo_venta`, `turno`, `user`, `venta`.
+**`domain/entities/`** (24): `articulo`, `audit_log`, `categoria`, `cierre`, `cliente`, `cost_update_item`, `cost_update_operation`, `dollar_quote`, `dollar_rate`, `home`, `nocturno_config`, `permission`, `permission_code`, `personalizacion_config`, `presupuesto`, `proveedor`, `respaldo`, `stock`, `stock_preview`, `sub_categoria`, `tipo_venta`, `turno`, `user`, `venta`.
 
-**`domain/repositories/`** (16 traits): `articulo`, `audit_log`, `categoria`, `cierre`, `cliente`, `cost_update`, `dollar_quote`, `nocturno_config`, `presupuesto`, `proveedor`, `respaldo`, `stock`, `sub_categoria`, `tipo_venta`, `user`, `venta`. Más `pagination.rs` con el tipo `Page<T>` que usan los repos paginados.
+**`domain/repositories/`** (17 traits): `articulo`, `audit_log`, `categoria`, `cierre`, `cliente`, `cost_update`, `dollar_quote`, `nocturno_config`, `personalizacion_config`, `presupuesto`, `proveedor`, `respaldo`, `stock`, `sub_categoria`, `tipo_venta`, `user`, `venta`. Más `pagination.rs` con el tipo `Page<T>` que usan los repos paginados.
 
-**`application/services/`** (17): `articulo`, `audit_log`, `categoria`, `cierre`, `cliente`, `cost_update`, `dollar`, `home`, `nocturno_config`, `presupuesto`, `proveedor`, `respaldo`, `stock`, `sub_categoria`, `tipo_venta`, `user`, `venta`.
+**`application/services/`** (18): `articulo`, `audit_log`, `categoria`, `cierre`, `cliente`, `cost_update`, `dollar`, `home`, `nocturno_config`, `personalizacion_config`, `presupuesto`, `proveedor`, `respaldo`, `stock`, `sub_categoria`, `tipo_venta`, `user`, `venta`.
 
 **`infrastructure/database/`** — 6 módulos, no un archivo único:
 
@@ -50,7 +51,7 @@ src-tauri/src/
 | `maintenance.rs` | `purge_old_audit_logs()` — borra `audit_logs` con más de 90 días |
 | `seeds/` | `admin`, `cliente`, `demo_data`, `nocturno_config`, `permissions`, `proveedor`, `tipos_venta` |
 
-**`api/commands/`** (18 archivos): los comandos de usuario (`login`, `create_user`, `get_all_users`, `update_user`, `change_password`, `delete_user`, `get_user_permissions`, `get_all_permissions`, `add_permission_to_user`, `remove_permission_from_user`, `create_permission`), `ensure_db_ready` y `get_home_stats` viven **inline en `mod.rs`**, no en un archivo propio. `permissions.rs` expone el helper `check_permission` que comparten los demás módulos.
+**`api/commands/`** (19 archivos): los comandos de usuario (`login`, `create_user`, `get_all_users`, `update_user`, `change_password`, `delete_user`, `get_user_permissions`, `get_all_permissions`, `add_permission_to_user`, `remove_permission_from_user`, `create_permission`), `ensure_db_ready` y `get_home_stats` viven **inline en `mod.rs`**, no en un archivo propio. `permissions.rs` expone el helper `check_permission` que comparten los demás módulos.
 
 ### Frontend Vue (Clean Architecture)
 
@@ -58,25 +59,25 @@ src-tauri/src/
 src/
 ├── domain/            # Tipos e interfaces
 │   ├── entities/      # User, Permission, Proveedor, Categoria, SubCategoria, Articulo, Stock, Cliente, Venta, Presupuesto, PERMISSIONS, businessRules
-│   └── interfaces/    # 16 contratos I*Repository (articulo, audit, categoria, cierre, cliente, dollar, home, nocturno, presupuesto, proveedor, respaldo, stock, subCategoria, tipoVenta, user, venta)
+│   └── interfaces/    # 17 contratos I*Repository (articulo, audit, categoria, cierre, cliente, dollar, home, nocturno, personalizacion, presupuesto, proveedor, respaldo, stock, subCategoria, tipoVenta, user, venta)
 ├── application/       # Casos de uso
-│   └── usecases/      # Login, CreateUser, GetAllUsers, UpdateUser, DeleteUser, ChangePassword, ManagePermissions, ProveedorUseCase, CategoriaUseCase, SubCategoriaUseCase, ArticuloUseCase, StockUseCase, ClienteUseCase, TipoVentaUseCase, VentaUseCase, ConvertirPresupuestoEnVenta, PresupuestoUseCase, CierreUseCase, AuditUseCase, HomeUseCase, DollarUseCase, NocturnoUseCase, RespaldoUseCase
+│   └── usecases/      # Login, CreateUser, GetAllUsers, UpdateUser, DeleteUser, ChangePassword, ManagePermissions, ProveedorUseCase, CategoriaUseCase, SubCategoriaUseCase, ArticuloUseCase, StockUseCase, ClienteUseCase, TipoVentaUseCase, VentaUseCase, ConvertirPresupuestoEnVenta, PresupuestoUseCase, CierreUseCase, AuditUseCase, HomeUseCase, DollarUseCase, NocturnoUseCase, PersonalizacionUseCase, RespaldoUseCase
 ├── infrastructure/    # Implementaciones
-│   ├── api/           # 16 repos que implementan los contratos I*Repository, + errorHandler.ts
-│   ├── di.ts          # Registra y exporta las 16 instancias de repos (única fuente; los stores las consumen)
+│   ├── api/           # 17 repos que implementan los contratos I*Repository, + errorHandler.ts
+│   ├── di.ts          # Registra y exporta las 17 instancias de repos (única fuente; los stores las consumen)
 │   └── utils/         # currentUser.ts (getCurrentUserId)
 └── presentation/      # Capa UI
     ├── layouts/       # MainLayout con sidebar
     ├── pages/         # 20 páginas (ver abajo)
-    ├── stores/        # 19 Pinia stores (ver abajo)
+    ├── stores/        # 20 Pinia stores (ver abajo)
     ├── composables/   # usePermissions, usePagination, useCart, useConfirm, useToasts; venta/ (usePreciosVenta, useClienteSeleccion, usePresupuestoOrigen)
-    ├── components/    # ui/ (Modal, DataTable, PaginationBar, ConfirmButton, PageHeader, SearchBar, EntityFormModal), venta/ (ArticuloSearch, CartTable, ClienteSelector, NuevoClienteModal, PresupuestoPrintArea, TotalsPanel), Toasts, TopBar, ConfirmDialog
+    ├── components/    # ui/ (Modal, DataTable, PaginationBar, ConfirmButton, PageHeader, SearchBar, EntityFormModal), venta/ (ArticuloSearch, CartTable, ClienteSelector, NuevoClienteModal, PresupuestoPrintArea, TotalsPanel), Toasts, TopBar, ConfirmDialog, PersonalizacionSection
     └── router/        # Vue Router config
 ```
 
 **`presentation/pages/`** (20): `ActualizarCostoPage`, `ArticulosPage`, `AuditoriaPage`, `CategoriasPage`, `CierresPage`, `ClientesPage`, `DolarPage`, `HomePage`, `LoginPage`, `NuevaVentaPage`, `PermissionsPage`, `PresupuestosPage`, `ProveedoresPage`, `SettingsPage`, `StockPage`, `SubCategoriasPage`, `TiposVentaPage`, `UserPermissionsPage`, `UsersPage`, `VentasPage`.
 
-**`presentation/stores/`** (19): `articulosStore`, `auditStore`, `authStore`, `categoriasStore`, `cierresStore`, `clientesStore`, `dolarStore`, `homeStore`, `nocturnoStore`, `permissionsStore`, `presupuestosStore`, `proveedoresStore`, `respaldoStore`, `stockStore`, `subCategoriasStore`, `themeStore`, `tiposVentaStore`, `usersStore`, `ventasStore`.
+**`presentation/stores/`** (20): `articulosStore`, `auditStore`, `authStore`, `categoriasStore`, `cierresStore`, `clientesStore`, `dolarStore`, `homeStore`, `nocturnoStore`, `permissionsStore`, `personalizacionStore`, `presupuestosStore`, `proveedoresStore`, `respaldoStore`, `stockStore`, `subCategoriasStore`, `themeStore`, `tiposVentaStore`, `usersStore`, `ventasStore`.
 
 ---
 
@@ -124,7 +125,7 @@ let _guard = fresh_test_db();
 
 - Tests unitarios puros (sin DB) se escriben como módulos `#[cfg(test)] mod tests` en el mismo archivo: entidades, `AppError`, `PermissionCode`, `schema`.
 - `docs_consistency.rs` verifica que `AGENTS.md` no se desvíe del código (comandos, permisos, tablas). Si agregás un comando o permiso y el doc no lo menciona, el test falla.
-- `PermissionCode::all()` tiene un test que verifica los 48 permisos contra la lista seed de `infrastructure/database/seeds/permissions.rs`.
+- `PermissionCode::all()` tiene un test que verifica los 49 permisos contra la lista seed de `infrastructure/database/seeds/permissions.rs`.
 - `get_all_permissions_returns_seeded_permissions` compara el set completo contra `PermissionCode::all()`, no contra un número. **No lo edites al agregar un permiso**: se ajusta solo.
 
 ---
@@ -329,19 +330,22 @@ Al crear el esquema se siembran datos por defecto. **El documento anterior decí
 
 | Seed | Qué crea |
 | ---- | -------- |
-| `permissions.rs` | Los 48 permisos (lista canónica) |
-| `admin.rs` | Usuario `admin` / `admin123` con los 48 permisos |
+| `permissions.rs` | Los 49 permisos (lista canónica) |
+| `admin.rs` | Usuario `admin` / `admin123` con los 49 permisos |
 | `proveedor.rs` | Proveedor por defecto |
 | `cliente.rs` | Cliente por defecto (usado por ventas sin cliente explícito) |
 | `tipos_venta.rs` | Tipos de venta por defecto |
 | `nocturno_config.rs` | Fila única de configuración nocturna (desactivada) |
+| `personalizacion_config.rs` | Fila única de personalización: `El Kioskon App`, sin logo y sin personalidad |
 | `demo_data.rs` | **6 usuarios demo**: `vendedor1`/`vendedor1`, `vendedor2`/`vendedor2`, `stock1`/`stock1`, `auditor1`/`auditor1`, `cajero1`/`cajero1`, `gerente1`/`gerente1`, cada uno con un subconjunto de permisos, más proveedores, clientes, artículos y stock de ejemplo |
 
 `demo_data.rs` es lo primero que hay que revisar si un test o una pantalla ven datos inesperados.
 
 ### Tablas
 
-21 tablas en total. DDL canónico en `infrastructure/database/schema.rs` (`SCHEMA_SQL`); la constante `TABLES` lo refleja y un test verifica que ambas cosas coincidan. `TABLES` no es solo de test: el restore la usa para confirmar que la copia elegida trae el esquema completo antes de tocar los datos actuales.
+22 tablas en total. DDL canónico en `infrastructure/database/schema.rs` (`SCHEMA_SQL`); la constante `TABLES` lo refleja y un test verifica que ambas cosas coincidan. `TABLES` no es solo de test: el restore la usa para confirmar que la copia elegida trae el esquema completo antes de tocar los datos actuales.
+
+Los logos de la personalización no se guardan en la DB: el nombre de archivo vive en `personalizacion_config.logo_archivo` y la copia se guarda en la carpeta `logos` junto a la base de datos (o en un directorio temporal en tests). El frontend recibe el logo como data URL desde `get_logo_personalizado`, con fallback al SVG embebido `public/icon.svg` si no hay archivo o no se puede leer.
 
 ### Respaldos (`crear_respaldo` / `restaurar_respaldo`)
 
@@ -351,7 +355,7 @@ Ambos comandos viven en `api/commands/respaldo_commands.rs` sobre `RespaldoServi
 
 Reglas que sostienen esa implementación:
 
-- **Validar antes de tocar.** `leer_esquema_del_origen` abre la copia en read-only, corre `PRAGMA integrity_check` y exige las 21 tablas de `TABLES` **antes** del `VACUUM INTO` de seguridad. Un archivo inválido deja la base actual exactamente como estaba.
+- **Validar antes de tocar.** `leer_esquema_del_origen` abre la copia en read-only, corre `PRAGMA integrity_check` y exige las 22 tablas de `TABLES` **antes** del `VACUUM INTO` de seguridad. La única excepción es `personalizacion_config` (`TABLAS_OPCIONALES_EN_RESPALDOS_ANTIGUOS`): un respaldo anterior a esa tabla se acepta y `initialize(&conn)` la crea y siembra después del swap. Un archivo inválido deja la base actual exactamente como estaba.
 - **Copia de seguridad previa.** Antes del swap se hace `VACUUM INTO` de los datos actuales a `<nombre-base>.pre-restauracion-<sello>.<ext>`, y la ruta se devuelve en `RestauracionResult.ruta_respaldo_previo` para poder deshacer a mano y para que el frontend la muestre. Es `None` si la base no está en un archivo (en tests es `:memory:`).
   - **La carpeta es la de la copia restaurada, no la de la base viva.** El nombre sale de la base viva para que la copia se lea como "datos de la app" y no se mezcle con los respaldos fechados que la rodean, pero la carpeta es `origen.parent()`: es donde está mirando quien pidió el restore, así que la copia previa queda a la vista en lugar de enterrada en los datos del sistema.
   - **Si esa carpeta no admite escritura, hay fallback.** La carpeta la elige el usuario (un pendrive de solo lectura, un DVD, un mount de red, sin espacio), así que `copiar_datos_actuales` reintenta en la carpeta de la base viva, que la app siempre puede escribir. Un restore nunca se bloquea por una carpeta que la app no creó. Si fallan las dos, se aborta con `RestaurarRespaldoError` **sin** tocar los datos: sin copia de seguridad no hay red de contención.
@@ -567,6 +571,23 @@ Notas:
 
 - La franja `hora_inicio`/`hora_fin` cruza la medianoche (22:00 → 06:00), así que la comparación de "está en turno nocturno" tiene que manejar el wrap-around.
 
+### personalizacion_config (singleton)
+
+- `id`: INTEGER PRIMARY KEY CHECK (id = 1) — una sola fila
+- `nombre`: TEXT NOT NULL DEFAULT `'El Kioskon App'`
+- `logo_archivo`: TEXT (opcional; nombre de archivo dentro de la carpeta `logos`)
+- `personalidad`: TEXT NOT NULL DEFAULT `''`
+- `updated_at`: TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+- `updated_by`: INTEGER (opcional; id de quien guardó, sin FK)
+
+Notas:
+
+- El seed crea la fila con el nombre por defecto, sin logo y sin personalidad.
+- `nombre` se refleja en login, sidebar, footer, título del documento y título nativo de la ventana.
+- `personalidad` es texto libre: no instrucciones operativas ni reglas inyectadas en el prompt de la IA.
+- El logo se valida por magic bytes (PNG/JPEG/GIF/WEBP, máximo 5 MB) y se copia junto a la DB; `get_logo_personalizado` devuelve una data URL o el SVG embebido de fallback.
+- `update_personalizacion_config` exige `configurar_personalizacion`, actualiza `updated_at`/`updated_by`, elimina el logo anterior solo después de guardar y registra auditoría.
+
 ### Cotizaciones del dólar (historial circular)
 
 - `id`: INTEGER PRIMARY KEY AUTOINCREMENT
@@ -588,7 +609,7 @@ Reglas:
 
 ## 8. API Commands (Tauri)
 
-75 comandos registrados en `tauri::generate_handler!` en `src-tauri/src/lib.rs`. **Esa lista es la fuente de verdad**: si agregás un comando, agregalo también acá o el test `docs_consistency` falla.
+78 comandos registrados en `tauri::generate_handler!` en `src-tauri/src/lib.rs`. **Esa lista es la fuente de verdad**: si agregás un comando, agregalo también acá o el test `docs_consistency` falla.
 
 ### Base y home
 
@@ -733,6 +754,14 @@ Reglas:
 | `get_nocturno_config` | Leer la configuración nocturna (singleton) |
 | `save_nocturno_config` | Guardar la configuración nocturna (permiso `configurar_recargo_nocturno`) |
 
+### Personalización
+
+| Command | Descripción |
+| --------- | ------------- |
+| `get_personalizacion_config` | Leer nombre, logo y personalidad (singleton; disponible también en login) |
+| `get_logo_personalizado` | Obtener el logo como data URL (fallback al SVG embebido si no hay archivo) |
+| `update_personalizacion_config` | Guardar personalización (permiso `configurar_personalizacion`, copia el logo y registra auditoría) |
+
 ### Respaldos
 
 | Command | Descripción |
@@ -759,13 +788,13 @@ Reglas:
 3. **No olvidar el `.value`** al acceder a refs de Vue
 4. **En Rust, siempre manejar `Result` con `?` o match**
 5. **No hardcodear secrets** - usar variables de entorno
-6. **DB global** - `infrastructure::database::DB` es un `Lazy<Mutex<Connection>>` (rusqlite no es `Sync`); todos los repos lo bloquean. El esquema se crea en el primer arranque en el directorio de datos de `ProjectDirs` (`el-kioskon-app.db`), sin migraciones. Se siembran los 48 permisos, el usuario `admin` / `admin123` con todos ellos, y datos demo (ver §7). En builds de test apunta a `:memory:` y `BCRYPT_COST` baja a 4 (ver §3). Para probar contra otra ruta, usar `ELKIOSKON_DB_PATH`.
+6. **DB global** - `infrastructure::database::DB` es un `Lazy<Mutex<Connection>>` (rusqlite no es `Sync`); todos los repos lo bloquean. El esquema se crea en el primer arranque en el directorio de datos de `ProjectDirs` (`el-kioskon-app.db`), sin migraciones. Se siembran los 49 permisos, el usuario `admin` / `admin123` con todos ellos, y datos demo (ver §7). En builds de test apunta a `:memory:` y `BCRYPT_COST` baja a 4 (ver §3). Para probar contra otra ruta, usar `ELKIOSKON_DB_PATH`.
 7. **Cuidado con el panic del lock global** - `DB.lock()` usa `.expect()` en producción a propósito: si el mutex queda envenenado, es un bug real y hay que enterarse. La excepción son los helpers de test (`fresh_test_db`, `reset_test_db`), que ignoran el poisoning para que un fallo no se propague (ver §3).
-8. **Sincronizar permisos en 3 lugares** (strings en español snake_case, ej. `ver_usuarios`): Rust `PermissionCode::as_str()` (`domain/entities/permission_code.rs`), TS `PERMISSIONS` (`src/domain/entities/permissions.ts`) y la lista seed (`infrastructure/database/seeds/permissions.rs`). Los helpers de `usePermissions.ts` se generan automáticamente desde las claves de `PERMISSIONS` (`can` + clave en PascalCase, ej. `VIEW_USERS` → `canViewUsers`); NO agregar helpers a mano. El test `all_covers_seeded_permissions` verifica que `PermissionCode::all()` (48) esté sincronizado con la lista seed de Rust (no cubre TS). El test `docs_consistency` verifica que los 48 estén mencionados en este documento. Permisos destacados: `ver_dolar` habilita la pantalla de cotización (actualización **solo manual**, botón "Actualizar ahora" → `fetch_dollar_rates_manual`; no hay polling automático ni eventos de dólar), `configurar_recargo_nocturno` y `gestionar_respaldos`.
+8. **Sincronizar permisos en 3 lugares** (strings en español snake_case, ej. `ver_usuarios`): Rust `PermissionCode::as_str()` (`domain/entities/permission_code.rs`), TS `PERMISSIONS` (`src/domain/entities/permissions.ts`) y la lista seed (`infrastructure/database/seeds/permissions.rs`). Los helpers de `usePermissions.ts` se generan automáticamente desde las claves de `PERMISSIONS` (`can` + clave en PascalCase, ej. `VIEW_USERS` → `canViewUsers`); NO agregar helpers a mano. El test `all_covers_seeded_permissions` verifica que `PermissionCode::all()` (49) esté sincronizado con la lista seed de Rust (no cubre TS). El test `docs_consistency` verifica que los 49 estén mencionados en este documento. Permisos destacados: `ver_dolar` habilita la pantalla de cotización (actualización **solo manual**, botón "Actualizar ahora" → `fetch_dollar_rates_manual`; no hay polling automático ni eventos de dólar), `configurar_recargo_nocturno`, `gestionar_respaldos` y `configurar_personalizacion`.
 9. **No olvidar `user_id` en los comandos** - Todo comando recibe `user_id: i64` como primer argumento, salvo `login` y `ensure_db_ready`. Los de usuarios/permisos usan `AppState` + `UserService::has_permission`; los de dominio (articulo/categoria/...) usan el `check_permission` de `api/commands/permissions.rs`, que consulta la DB directo. Respetar el patrón al agregar comandos
 10. **Registrar comandos y estados en `lib.rs`** - `.manage(...)` + `tauri::generate_handler!` + reexport en `api/commands/mod.rs`
 11. **Auth en frontend** - Usuario y permisos se persisten en `sessionStorage` (`currentUser`, `userPermissions`). Los repos leen `getCurrentUserId()` (`infrastructure/utils/currentUser.ts`) y lo pasan como `userId` a cada `invoke`. El guard del router llama `authStore.loadFromStorage()`
-12. **Repos y capas** - Los 16 repos implementan su contrato `I*Repository` y se registran en `infrastructure/di.ts` (única fuente de instancias; NO instanciar repos fuera de ahí). Los stores delegan en casos de uso de `application/usecases` (patrón módulo usuarios: store → usecase → repo inyectado). `infrastructure/api/index.ts` re-exporta todos los repos y `di.ts` (comodín de importación). El flujo presupuesto→venta vive en `ConvertirPresupuestoEnVenta` (usecase); refresco de stock tras venta/anulación se orquesta desde las páginas
+12. **Repos y capas** - Los 17 repos implementan su contrato `I*Repository` y se registran en `infrastructure/di.ts` (única fuente de instancias; NO instanciar repos fuera de ahí). Los stores delegan en casos de uso de `application/usecases` (patrón módulo usuarios: store → usecase → repo inyectado). `infrastructure/api/index.ts` re-exporta todos los repos y `di.ts` (comodín de importación). El flujo presupuesto→venta vive en `ConvertirPresupuestoEnVenta` (usecase); refresco de stock tras venta/anulación se orquesta desde las páginas
 13. **Archivos Rust en snake_case** - El nombre de archivo debe coincidir exactamente con el módulo declarado en `mod.rs` (ej. `categoria_repository.rs` para `pub mod categoria_repository;`). Un desajuste de mayúsculas compila en Windows/macOS por filesystem case-insensitive, pero rompe rust-analyzer y falla en Linux. Al renombrar solo mayúsculas usar `git mv` en dos pasos (nombre temporal → destino) porque `core.ignorecase=true`
 14. **Código generado** - `src-tauri/gen/**` (proyecto Android) no se edita a mano
 15. **No editar el doc a mano para "arreglarlo"** - Si un dato de este documento está mal, corregí el código y después el doc, y corré `cargo test` para confirmar que `docs_consistency` sigue conforme
