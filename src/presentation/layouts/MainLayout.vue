@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
-import { useAuthStore } from "../stores";
+import { useAuthStore, usePersonalizacionStore } from "../stores";
 import TopBar from "../components/TopBar.vue";
 
 const route = useRoute();
 const authStore = useAuthStore();
+const personalizacionStore = usePersonalizacionStore();
 
 const isSidebarOpen = ref(true);
 
@@ -119,9 +120,17 @@ function isActive(name: string): boolean {
     <div class="main-layout">
         <aside :class="['sidebar', { collapsed: !isSidebarOpen }]">
             <div class="sidebar-header">
-                <h2 v-if="isSidebarOpen">
-                    El Kioskon App
-                </h2>
+                <div class="sidebar-brand">
+                    <img
+                        v-if="personalizacionStore.logoDataUrl"
+                        :src="personalizacionStore.logoDataUrl"
+                        :alt="`Logo de ${personalizacionStore.config.nombre}`"
+                        class="sidebar-logo"
+                    />
+                    <h2 v-if="isSidebarOpen">
+                        {{ personalizacionStore.config.nombre }}
+                    </h2>
+                </div>
                 <button
                     @click="isSidebarOpen = !isSidebarOpen"
                     class="toggle-btn"
@@ -149,7 +158,9 @@ function isActive(name: string): boolean {
             </nav>
 
             <div class="sidebar-footer">
-                <span class="footer-hint">Kioskon App</span>
+                <span class="footer-hint">{{
+                    personalizacionStore.config.nombre
+                }}</span>
             </div>
         </aside>
 
@@ -180,6 +191,20 @@ function isActive(name: string): boolean {
     top: 0;
     z-index: 10;
     background: var(--color-sidebar);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.sidebar-logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .sidebar-header h2 {

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
-import { useAuthStore } from "../stores";
+import { useAuthStore, usePersonalizacionStore } from "../stores";
 import { leerRutaRespaldoPrevio } from "../utils/restauracion";
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const personalizacionStore = usePersonalizacionStore();
 
 const username = ref("");
 const password = ref("");
@@ -24,6 +25,7 @@ onMounted(async () => {
         await authStore.ensureDbReady();
     } finally {
         dbReady.value = true;
+        await personalizacionStore.ensureLoaded();
     }
 });
 
@@ -43,10 +45,18 @@ async function handleLogin() {
 <template>
     <div class="login-container">
         <div class="login-inner">
-            <h1 v-if="!dbReady" class="app-name">El Kioskon App</h1>
+            <h1 v-if="!dbReady" class="app-name">
+                {{ personalizacionStore.config.nombre }}
+            </h1>
 
             <transition name="fade-slide">
                 <div v-if="dbReady" class="login-card">
+                    <img
+                        v-if="personalizacionStore.logoDataUrl"
+                        :src="personalizacionStore.logoDataUrl"
+                        :alt="`Logo de ${personalizacionStore.config.nombre}`"
+                        class="login-logo"
+                    />
                     <h2>Iniciar Sesión</h2>
 
                     <div v-if="passwordChanged" class="success-message">
@@ -124,6 +134,14 @@ async function handleLogin() {
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.login-logo {
+    display: block;
+    max-width: 88px;
+    max-height: 88px;
+    object-fit: contain;
+    margin: 0 auto 1rem;
 }
 
 .app-name {

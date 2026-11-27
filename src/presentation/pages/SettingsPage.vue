@@ -10,6 +10,7 @@ import { useThemeStore } from "../stores/themeStore";
 import { useToasts } from "../composables/useToasts";
 import { useConfirm } from "../composables/useConfirm";
 import { usePermissions } from "../composables/usePermissions";
+import PersonalizacionSection from "../components/PersonalizacionSection.vue";
 import { formatBytes } from "../utils/format";
 import { guardarRutaRespaldoPrevio } from "../utils/restauracion";
 
@@ -269,6 +270,8 @@ async function handleRestaurar() {
                 </button>
             </div>
         </div>
+
+        <PersonalizacionSection />
 
         <div class="settings-section">
             <h3>Aplicación</h3>

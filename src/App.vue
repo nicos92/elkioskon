@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import Toasts from "./presentation/components/Toasts.vue";
 import ConfirmDialog from "./presentation/components/ConfirmDialog.vue";
+import { usePersonalizacionStore } from "./presentation/stores";
+
+const personalizacionStore = usePersonalizacionStore();
+void personalizacionStore.ensureLoaded();
 </script>
 
 <template>
