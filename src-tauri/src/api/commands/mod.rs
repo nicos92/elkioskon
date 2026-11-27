@@ -14,6 +14,7 @@ pub mod home_commands;
 pub mod nocturno_commands;
 pub mod permission_commands;
 pub mod permissions;
+pub mod personalizacion_commands;
 pub mod presupuesto_commands;
 pub mod proveedor_commands;
 pub mod respaldo_commands;
@@ -49,6 +50,10 @@ pub use nocturno_commands::{get_nocturno_config, save_nocturno_config, NocturnoC
 pub use permission_commands::{
     add_permission_to_user, create_permission, get_all_permissions, get_user_permissions,
     remove_permission_from_user, AddPermissionRequest,
+};
+pub use personalizacion_commands::{
+    get_logo_personalizado, get_personalizacion_config, update_personalizacion_config,
+    PersonalizacionAppState, SavePersonalizacionConfigRequest,
 };
 pub use presupuesto_commands::{
     cambiar_estado_presupuesto, crear_presupuesto, get_all_presupuestos, get_presupuesto_by_id,

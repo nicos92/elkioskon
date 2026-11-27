@@ -168,6 +168,9 @@ pub enum AppError {
     #[error("Configuración de recargo nocturno inválida")]
     RecargoNocturnoInvalido,
 
+    #[error("Configuración de personalización inválida: {0}")]
+    PersonalizacionInvalida(String),
+
     #[error("Internal error: {0}")]
     Internal(String),
 
@@ -280,6 +283,7 @@ impl AppError {
             AppError::DollarFetchError(_) => "dollar_fetch_error",
             AppError::DollarQuoteNotFound => "dollar_quote_not_found",
             AppError::RecargoNocturnoInvalido => "recargo_nocturno_invalido",
+            AppError::PersonalizacionInvalida(_) => "personalizacion_invalida",
             AppError::Internal(_) => "internal_error",
             AppError::BulkUpdateInvalidPorcentaje => "bulk_update_invalid_porcentaje",
             AppError::BulkUpdateNoMatches => "bulk_update_no_matches",
@@ -410,6 +414,12 @@ impl AppError {
             AppError::RecargoNocturnoInvalido => {
                 "La configuración de turnos es inválida. Verifique los horarios.".to_string()
             }
+            AppError::PersonalizacionInvalida(detalle) => {
+                format!(
+                    "La configuración de personalización es inválida: {}",
+                    detalle
+                )
+            }
             AppError::Internal(_) => "Ocurrió un error inesperado. Intente nuevamente.".to_string(),
             AppError::BulkUpdateInvalidPorcentaje => {
                 "El porcentaje ingresado es inválido.".to_string()
@@ -499,6 +509,10 @@ mod tests {
             "recargo_nocturno_invalido"
         );
         assert_eq!(
+            AppError::PersonalizacionInvalida("x".to_string()).code(),
+            "personalizacion_invalida"
+        );
+        assert_eq!(
             AppError::PresupuestoEstadoInvalido.code(),
             "presupuesto_estado_invalido"
         );
@@ -539,6 +553,11 @@ mod tests {
         assert!(AppError::RecargoNocturnoInvalido
             .user_message()
             .contains("turnos"));
+        assert!(
+            AppError::PersonalizacionInvalida("nombre vacío".to_string())
+                .user_message()
+                .contains("nombre vacío")
+        );
         assert!(AppError::Database("boom".to_string())
             .user_message()
             .contains("base de datos"));
