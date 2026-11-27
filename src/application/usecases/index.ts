@@ -19,4 +19,5 @@ export * from "./auditoria";
 export * from "./home";
 export * from "./dolar";
 export * from "./nocturno";
+export * from "./personalizacion";
 export * from "./respaldo";

@@ -7,6 +7,7 @@ import type {
   IDollarRepository,
   IHomeRepository,
   INocturnoConfigRepository,
+  IPersonalizacionRepository,
   IPresupuestoRepository,
   IProveedorRepository,
   IRespaldoRepository,
@@ -24,6 +25,7 @@ import { ClienteApiRepository } from "./api/clienteRepository";
 import { DollarApiRepository } from "./api/dollarRepository";
 import { HomeApiRepository } from "./api/homeRepository";
 import { NocturnoConfigApiRepository } from "./api/nocturnoRepository";
+import { PersonalizacionApiRepository } from "./api/personalizacionRepository";
 import { PresupuestoApiRepository } from "./api/presupuestoRepository";
 import { ProveedorApiRepository } from "./api/proveedorRepository";
 import { RespaldoApiRepository } from "./api/respaldoRepository";
@@ -56,5 +58,7 @@ export const homeRepository: IHomeRepository = new HomeApiRepository();
 export const dollarRepository: IDollarRepository = new DollarApiRepository();
 export const nocturnoConfigRepository: INocturnoConfigRepository =
   new NocturnoConfigApiRepository();
+export const personalizacionRepository: IPersonalizacionRepository =
+  new PersonalizacionApiRepository();
 export const respaldoRepository: IRespaldoRepository =
   new RespaldoApiRepository();

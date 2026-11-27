@@ -428,6 +428,14 @@ export interface NocturnoConfig {
   hora_fin: string;
 }
 
+export interface PersonalizacionConfig {
+  nombre: string;
+  logo_archivo: string | null;
+  personalidad: string;
+  updated_at: string;
+  updated_by: number | null;
+}
+
 export interface StockBajoItem {
   id_stock: number;
   id_articulo: number;

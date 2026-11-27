@@ -14,5 +14,6 @@ export { useClientesStore } from "./clientesStore";
 export { useHomeStore } from "./homeStore";
 export { useDolarStore } from "./dolarStore";
 export { useNocturnoStore } from "./nocturnoStore";
+export { usePersonalizacionStore } from "./personalizacionStore";
 export { usePresupuestosStore } from "./presupuestosStore";
 export { useRespaldoStore } from "./respaldoStore";
