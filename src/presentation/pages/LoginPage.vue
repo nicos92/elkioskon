@@ -83,6 +83,7 @@ async function handleLogin() {
                                 type="text"
                                 placeholder="Ingrese su usuario"
                                 :disabled="isLoading"
+                                autofocus
                             />
                         </div>
 
