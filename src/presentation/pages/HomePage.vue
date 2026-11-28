@@ -2,6 +2,8 @@
 import { computed, onMounted } from "vue";
 import { useAuthStore, useHomeStore } from "../stores";
 import { usePermissions } from "../composables/usePermissions";
+import StatCard from "../components/ui/StatCard.vue";
+import type { StatCardProps } from "../components/ui/types/statCard.types";
 
 const authStore = useAuthStore();
 const {
@@ -34,6 +36,60 @@ function stat(hasPermission: boolean, value: string | number): string {
     return hasPermission ? String(value) : "—";
 }
 
+const statCards = computed<StatCardProps[]>(() => [
+    {
+        label: "Artículos",
+        value: stat(canViewArticulos(), totalArticulos.value),
+        icon: "articulos",
+        tone: "primary",
+        sub: canViewArticulos()
+            ? `${articulosConStock.value} con stock`
+            : undefined,
+        to: canViewArticulos() ? { name: "articulos" } : undefined,
+    },
+    {
+        label: "Usuarios",
+        value: stat(canViewUsers(), totalUsuarios.value),
+        icon: "usuarios",
+        tone: "success",
+        sub: canViewUsers()
+            ? `${usuariosActivos.value} activos · ${usuariosInactivos.value} inactivos`
+            : undefined,
+        to: canViewUsers() ? { name: "users" } : undefined,
+    },
+    {
+        label: "Proveedores",
+        value: stat(canViewProveedores(), totalProveedores.value),
+        icon: "proveedores",
+        tone: "warning",
+        to: canViewProveedores() ? { name: "proveedores" } : undefined,
+    },
+    {
+        label: "Ventas",
+        value: stat(canViewVentas(), ventasDelDia.value),
+        icon: "ventas",
+        tone: "danger",
+        sub: canViewVentas()
+            ? `Hoy · $${totalVentasDelDia.value.toFixed(2)}`
+            : undefined,
+        to: canViewVentas() ? { name: "ventas" } : undefined,
+    },
+    {
+        label: "Categorías",
+        value: stat(canViewCategorias(), totalCategorias.value),
+        icon: "categorias",
+        tone: "primary",
+        to: canViewCategorias() ? { name: "categorias" } : undefined,
+    },
+    {
+        label: "Sub Categorías",
+        value: stat(canViewSubCategorias(), totalSubCategorias.value),
+        icon: "subCategorias",
+        tone: "warning",
+        to: canViewSubCategorias() ? { name: "sub-categorias" } : undefined,
+    },
+]);
+
 const categoriasConSubcategorias = computed(() => {
     return (homeStore.stats?.categorias ?? []).map((cat) => ({
         id: cat.id,
@@ -64,175 +120,11 @@ const articulosBajoStock = computed(() => {
 
         <template v-else>
             <div class="stats-cards">
-                <div class="stat-card">
-                    <div class="stat-icon primary">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path
-                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
-                            />
-                        </svg>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-value">{{
-                            stat(canViewArticulos(), totalArticulos)
-                        }}</span>
-                        <span class="stat-label">Artículos</span>
-                        <span v-if="canViewArticulos()" class="stat-sub">
-                            {{ articulosConStock }} con stock
-                        </span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon success">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path
-                                d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
-                            />
-                            <circle cx="9" cy="7" r="4" />
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                        </svg>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-value">{{
-                            stat(canViewUsers(), totalUsuarios)
-                        }}</span>
-                        <span class="stat-label">Usuarios</span>
-                        <span v-if="canViewUsers()" class="stat-sub">
-                            {{ usuariosActivos }} activos · {{ usuariosInactivos }} inactivos
-                        </span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon warning">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path d="M1 3h15v13H1z" />
-                            <path d="M16 8h4l3 3v5h-7V8z" />
-                            <circle cx="5.5" cy="18.5" r="2.5" />
-                            <circle cx="18.5" cy="18.5" r="2.5" />
-                        </svg>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-value">{{
-                            stat(canViewProveedores(), totalProveedores)
-                        }}</span>
-                        <span class="stat-label">Proveedores</span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon danger">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <line x1="12" y1="1" x2="12" y2="23" />
-                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                        </svg>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-value">{{
-                            stat(canViewVentas(), ventasDelDia)
-                        }}</span>
-                        <span class="stat-label">Ventas</span>
-                        <span v-if="canViewVentas()" class="stat-sub">
-                            Hoy · ${{ totalVentasDelDia.toFixed(2) }}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon primary">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path
-                                d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
-                            />
-                        </svg>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-value">{{
-                            stat(canViewCategorias(), totalCategorias)
-                        }}</span>
-                        <span class="stat-label">Categorías</span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon warning">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path
-                                d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
-                            />
-                            <line x1="12" y1="11" x2="12" y2="17" />
-                            <line x1="9" y1="14" x2="15" y2="14" />
-                        </svg>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-value">{{
-                            stat(canViewSubCategorias(), totalSubCategorias)
-                        }}</span>
-                        <span class="stat-label">Sub Categorías</span>
-                    </div>
-                </div>
+                <StatCard
+                    v-for="card in statCards"
+                    :key="card.label"
+                    v-bind="card"
+                />
             </div>
 
             <div class="card full-width">
@@ -367,67 +259,6 @@ p {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 1.5rem;
     margin-bottom: 2rem;
-}
-
-.stat-card {
-    background: var(--color-surface);
-    padding: 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(var(--color-shadow-rgb), 0.1);
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.stat-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.stat-icon.primary {
-    background: color-mix(in srgb, var(--color-primary) 15%, var(--color-surface));
-    color: var(--color-primary);
-}
-
-.stat-icon.success {
-    background: color-mix(in srgb, var(--color-success) 15%, var(--color-surface));
-    color: var(--color-success);
-}
-
-.stat-icon.warning {
-    background: color-mix(in srgb, var(--color-warning) 15%, var(--color-surface));
-    color: var(--color-warning);
-}
-
-.stat-icon.danger {
-    background: color-mix(in srgb, var(--color-danger) 15%, var(--color-surface));
-    color: var(--color-danger);
-}
-
-.stat-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.stat-value {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--color-text);
-}
-
-.stat-label {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-}
-
-.stat-sub {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    margin-top: 0.25rem;
 }
 
 .card {
