@@ -262,7 +262,7 @@ function openPermissionsModal(user: User) {
                         <label>Usuario</label>
                         <input v-model="editUsername" type="text" required />
                     </div>
-                    <div class="form-group">
+                    <div class="form-group checkbox">
                         <label>
                             <input v-model="editActive" type="checkbox" />
                             Usuario Activo
@@ -440,6 +440,19 @@ function openPermissionsModal(user: User) {
 .form-group label {
     display: block;
     margin-bottom: 0.5rem;
+}
+
+.form-group.checkbox label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    margin-bottom: 0;
+}
+
+.form-group.checkbox input[type="checkbox"] {
+    width: auto;
+    margin: 0;
 }
 
 .form-group input[type="text"],
